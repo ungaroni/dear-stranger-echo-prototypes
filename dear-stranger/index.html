@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Dear Stranger — letters to a stranger</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;500;600;700&family=Special+Elite&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --paper:#f3e9d2;
+    --paper-shadow:#e4d4b0;
+    --ink:#3a2f25;
+    --ink-soft:#6b5a46;
+    --airmail-red:#b23a2e;
+    --airmail-blue:#2b4a7e;
+    --postmark:#3c3326;
+    --desk-1:#5c4632;
+    --desk-2:#3b2c1d;
+    --gold:#b08d4f;
+  }
+
+  *{box-sizing:border-box;margin:0;padding:0;}
+
+  html,body{height:100%;}
+
+  body{
+    font-family:'Cormorant Garamond', Georgia, serif;
+    color:var(--ink);
+    background:
+      radial-gradient(120% 90% at 50% -10%, #6b5337 0%, transparent 60%),
+      repeating-linear-gradient(96deg, #4a3825 0px, #4a3825 38px, #463422 38px, #463422 76px),
+      linear-gradient(160deg, var(--desk-1), var(--desk-2));
+    min-height:100vh;
+    overflow-x:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+  /* grain overlay */
+  body::after{
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:9999;opacity:.05;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* ---------- Masthead ---------- */
+  .masthead{
+    text-align:center;
+    padding:42px 20px 14px;
+    color:#f3e9d2;
+    position:relative;
+    z-index:2;
+  }
+  .masthead .kicker{
+    font-family:'Special Elite', monospace;
+    letter-spacing:.45em;
+    text-transform:uppercase;
+    font-size:11px;
+    color:#d9c39a;
+    margin-bottom:10px;
+    padding-left:.45em;
+  }
+  .masthead h1{
+    font-family:'Caveat', cursive;
+    font-weight:700;
+    font-size:clamp(46px, 8vw, 92px);
+    line-height:.9;
+    color:#f6edd8;
+    text-shadow:0 2px 0 rgba(0,0,0,.25);
+  }
+  .masthead .rule{
+    width:min(640px,86vw);
+    margin:16px auto 0;
+    height:1px;
+    background:linear-gradient(90deg, transparent, #cdb588 20%, #cdb588 80%, transparent);
+    position:relative;
+  }
+  .masthead .rule span{
+    position:absolute;left:50%;top:-9px;transform:translateX(-50%);
+    background:transparent;color:#cdb588;font-size:16px;letter-spacing:.3em;
+    padding:0 14px;
+  }
+  .masthead .sub{
+    font-style:italic;color:#d9c39a;margin-top:14px;font-size:18px;
+  }
+
+  /* ---------- Toolbar ---------- */
+  .toolbar{
+    display:flex;justify-content:center;gap:10px;margin:22px auto 8px;
+    position:relative;z-index:3;flex-wrap:wrap;padding:0 16px;
+  }
+  .tab{
+    font-family:'Special Elite', monospace;
+    font-size:12px;letter-spacing:.12em;text-transform:uppercase;
+    color:#e9dcc0;background:rgba(20,14,8,.35);
+    border:1px solid rgba(205,181,136,.45);
+    padding:9px 18px;border-radius:2px;cursor:pointer;
+    transition:.25s; backdrop-filter:blur(2px);
+  }
+  .tab:hover{background:rgba(205,181,136,.18);}
+  .tab.active{background:#cdb588;color:#3b2c1d;border-color:#cdb588;}
+
+  /* ---------- Desk / stage ---------- */
+  .stage{
+    max-width:1100px;margin:0 auto;padding:28px 20px 90px;
+    position:relative;z-index:2;
+  }
+
+  /* ---------- Inbox: stacked envelopes ---------- */
+  .inbox{display:flex;flex-direction:column;gap:34px;align-items:center;}
+
+  .envelope{
+    width:min(620px, 94vw);
+    background:
+      linear-gradient(180deg,#efe4ca,#e7d8b6);
+    border-radius:4px;
+    padding:0;
+    position:relative;
+    cursor:pointer;
+    box-shadow:0 18px 30px -16px rgba(0,0,0,.6), 0 2px 0 #d8c69e inset;
+    transition:transform .35s cubic-bezier(.2,.8,.2,1), box-shadow .35s;
+    transform:rotate(var(--rot,0deg));
+  }
+  .envelope:hover{transform:rotate(0deg) translateY(-6px) scale(1.012);box-shadow:0 26px 40px -16px rgba(0,0,0,.65);}
+  /* airmail border */
+  .envelope::before{
+    content:"";position:absolute;inset:7px;border-radius:3px;pointer-events:none;
+    padding:3px;
+    background:repeating-linear-gradient(45deg,
+      var(--airmail-red) 0 12px,
+      #efe4ca 12px 24px,
+      var(--airmail-blue) 24px 36px,
+      #efe4ca 36px 48px);
+    -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite:xor;mask-composite:exclude;
+    opacity:.85;
+  }
+  .env-inner{position:relative;padding:26px 30px;display:grid;grid-template-columns:1fr auto;gap:14px;align-items:start;min-height:150px;}
+
+  .env-from .label{
+    font-family:'Special Elite',monospace;font-size:10px;letter-spacing:.2em;
+    text-transform:uppercase;color:var(--ink-soft);
+  }
+  .env-from .name{
+    font-family:'Caveat',cursive;font-size:34px;font-weight:600;line-height:1;margin-top:2px;color:var(--ink);
+  }
+  .env-from .place{font-style:italic;color:var(--ink-soft);font-size:18px;margin-top:4px;}
+  .env-from .preview{margin-top:14px;color:#564636;font-size:18px;max-width:42ch;line-height:1.35;
+    overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;}
+
+  .env-meta{display:flex;flex-direction:column;align-items:flex-end;gap:10px;}
+  .env-date{font-family:'Special Elite',monospace;font-size:11px;color:var(--ink-soft);letter-spacing:.1em;}
+  .unread-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--airmail-red);box-shadow:0 0 0 3px rgba(178,58,46,.18);}
+
+  /* ---------- Stamp ---------- */
+  .stamp{
+    --w:74px;
+    width:var(--w);height:calc(var(--w)*1.28);
+    position:relative;flex:none;
+    background:var(--stamp-bg, linear-gradient(160deg,#c98b6a,#9a4f3e));
+    padding:6px;
+    transform:rotate(var(--srot,3deg));
+    box-shadow:0 3px 6px rgba(0,0,0,.25);
+    /* perforated edge */
+    -webkit-mask:
+      radial-gradient(circle at center, #000 68%, transparent 68%) 0 0/12px 12px;
+    -webkit-mask:
+      radial-gradient(circle 5px at left, transparent 49%, #000 51%) left/100% 12px repeat-y,
+      radial-gradient(circle 5px at right, transparent 49%, #000 51%) right/100% 12px repeat-y,
+      radial-gradient(circle 5px at top, transparent 49%, #000 51%) top/12px 100% repeat-x,
+      radial-gradient(circle 5px at bottom, transparent 49%, #000 51%) bottom/12px 100% repeat-x,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite:source-out, source-out, source-out, source-out;
+    mask-composite:subtract;
+  }
+  .stamp .frame{
+    width:100%;height:100%;border:1px solid rgba(255,255,255,.55);
+    display:flex;flex-direction:column;align-items:center;justify-content:space-between;
+    padding:7px 4px;color:#fff7ea;text-align:center;
+  }
+  .stamp .denom{font-family:'Special Elite',monospace;font-size:9px;letter-spacing:.05em;align-self:flex-start;}
+  .stamp .art{font-size:26px;line-height:1;filter:saturate(.9);}
+  .stamp .country{font-family:'Special Elite',monospace;font-size:7px;letter-spacing:.12em;text-transform:uppercase;}
+
+  /* postmark over stamp */
+  .postmark{
+    position:absolute;width:96px;height:96px;border-radius:50%;
+    border:2px solid rgba(60,51,38,.6);color:rgba(60,51,38,.62);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    font-family:'Special Elite',monospace;text-align:center;
+    transform:rotate(-14deg);pointer-events:none;mix-blend-mode:multiply;
+    top:-12px;right:-10px;
+  }
+  .postmark::before{content:"";position:absolute;inset:7px;border-radius:50%;border:1px dashed rgba(60,51,38,.45);}
+  .postmark .city{font-size:8px;letter-spacing:.16em;text-transform:uppercase;}
+  .postmark .date{font-size:9px;margin:3px 0;}
+  .postmark .wavy{font-size:8px;letter-spacing:-1px;}
+
+  /* ---------- Reading overlay ---------- */
+  .overlay{
+    position:fixed;inset:0;z-index:1000;display:none;
+    background:rgba(20,13,6,.72);backdrop-filter:blur(3px);
+    overflow-y:auto;padding:40px 16px;
+  }
+  .overlay.open{display:block;animation:fade .3s ease;}
+  @keyframes fade{from{opacity:0}to{opacity:1}}
+
+  .letter{
+    width:min(680px,96vw);margin:0 auto;position:relative;
+    background:
+      repeating-linear-gradient(transparent 0 37px, rgba(43,74,126,.10) 37px 38px),
+      linear-gradient(180deg,#f7efda,#f1e6cc);
+    background-blend-mode:multiply, normal;
+    padding:54px 52px 70px;
+    border-radius:3px;
+    box-shadow:0 40px 70px -20px rgba(0,0,0,.7);
+    animation:rise .5s cubic-bezier(.2,.85,.2,1);
+    color:var(--ink);
+  }
+  @keyframes rise{from{transform:translateY(40px) scale(.97);opacity:0}to{transform:none;opacity:1}}
+  /* deckled aged edge */
+  .letter::before{
+    content:"";position:absolute;inset:0;border-radius:3px;pointer-events:none;
+    box-shadow:inset 0 0 60px rgba(150,120,70,.28), inset 0 0 6px rgba(120,90,50,.4);
+  }
+  .letter .red-margin{
+    position:absolute;left:42px;top:0;bottom:0;width:1px;background:rgba(178,58,46,.35);
+  }
+
+  .letter .head-row{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:26px;position:relative;}
+  .letter .place-date{font-family:'Special Elite',monospace;font-size:12px;color:var(--ink-soft);letter-spacing:.06em;line-height:1.9;text-align:right;}
+
+  .letter .stamp-cluster{position:relative;width:120px;height:110px;}
+
+  .letter .salutation{font-family:'Caveat',cursive;font-size:34px;font-weight:600;margin-bottom:10px;}
+  .letter .body{font-family:'Caveat',cursive;font-size:25px;line-height:1.55;color:#33291f;white-space:pre-wrap;}
+  .letter .body p{margin-bottom:14px;}
+  .letter .signoff{font-family:'Caveat',cursive;font-size:26px;margin-top:26px;}
+  .letter .signoff .name{font-size:38px;font-weight:700;display:block;margin-top:4px;}
+
+  /* taped photo */
+  .photo{
+    position:relative;width:230px;margin:26px auto 30px;
+    background:#fff;padding:12px 12px 42px;
+    box-shadow:0 14px 24px -8px rgba(0,0,0,.5);
+    transform:rotate(var(--prot,-3deg));
+  }
+  .photo img{display:block;width:100%;height:200px;object-fit:cover;filter:sepia(.18) contrast(1.02) saturate(1.05);}
+  .photo .cap{font-family:'Caveat',cursive;font-size:20px;text-align:center;color:#4a3b2b;margin-top:10px;}
+  .photo .tape{
+    position:absolute;width:84px;height:28px;left:50%;top:-14px;transform:translateX(-50%) rotate(-4deg);
+    background:rgba(222,206,150,.55);box-shadow:0 2px 4px rgba(0,0,0,.18);
+    border-left:1px dashed rgba(255,255,255,.4);border-right:1px dashed rgba(255,255,255,.4);
+  }
+  .photo .tape.tr{left:auto;right:-18px;top:18px;transform:rotate(58deg);width:70px;}
+
+  .close-x{
+    position:fixed;top:18px;right:22px;z-index:1100;
+    font-family:'Special Elite',monospace;color:#f3e9d2;font-size:13px;letter-spacing:.12em;
+    background:rgba(0,0,0,.4);border:1px solid rgba(243,233,210,.4);
+    padding:9px 14px;border-radius:2px;cursor:pointer;
+  }
+  .close-x:hover{background:rgba(0,0,0,.65);}
+
+  .reply-bar{width:min(680px,96vw);margin:18px auto 0;display:flex;justify-content:center;gap:12px;}
+  .btn{
+    font-family:'Special Elite',monospace;font-size:12px;letter-spacing:.12em;text-transform:uppercase;
+    padding:13px 26px;border-radius:2px;cursor:pointer;border:1px solid #cdb588;transition:.2s;
+  }
+  .btn.solid{background:#cdb588;color:#3b2c1d;}
+  .btn.solid:hover{background:#dcc99c;}
+  .btn.ghost{background:transparent;color:#f3e9d2;}
+  .btn.ghost:hover{background:rgba(205,181,136,.18);}
+
+  /* ---------- Compose ---------- */
+  .compose{display:none;}
+  .compose.open{display:block;}
+  .compose-sheet{
+    width:min(680px,96vw);margin:0 auto;position:relative;
+    background:
+      repeating-linear-gradient(transparent 0 37px, rgba(43,74,126,.10) 37px 38px),
+      linear-gradient(180deg,#f7efda,#f1e6cc);
+    padding:48px 52px 40px;border-radius:3px;
+    box-shadow:0 40px 70px -22px rgba(0,0,0,.65);
+  }
+  .compose-sheet::before{content:"";position:absolute;inset:0;border-radius:3px;pointer-events:none;box-shadow:inset 0 0 60px rgba(150,120,70,.26);}
+  .compose .meta-line{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;}
+  .compose .to{font-family:'Caveat',cursive;font-size:30px;font-weight:600;}
+  .compose .to small{font-family:'Special Elite',monospace;font-size:11px;letter-spacing:.1em;color:var(--ink-soft);display:block;}
+  textarea#draft{
+    width:100%;min-height:280px;background:transparent;border:none;outline:none;resize:vertical;
+    font-family:'Caveat',cursive;font-size:25px;line-height:38px;color:#33291f;
+  }
+  textarea#draft::placeholder{color:#a8967a;}
+
+  .attach-row{display:flex;align-items:center;gap:14px;margin-top:18px;flex-wrap:wrap;}
+  .attach-btn{
+    font-family:'Special Elite',monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;
+    color:var(--ink-soft);border:1px dashed var(--ink-soft);padding:10px 16px;border-radius:2px;cursor:pointer;transition:.2s;
+    background:rgba(255,255,255,.25);
+  }
+  .attach-btn:hover{background:rgba(255,255,255,.5);color:var(--ink);}
+
+  #draftPhoto{margin:8px auto 4px;}
+
+  .stamp-picker{display:flex;gap:10px;align-items:center;margin-top:6px;}
+  .stamp-picker .lab{font-family:'Special Elite',monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);}
+  .mini-stamp{width:34px;height:44px;border-radius:2px;cursor:pointer;border:2px solid transparent;transition:.2s;display:flex;align-items:center;justify-content:center;font-size:16px;color:#fff;box-shadow:0 2px 4px rgba(0,0,0,.2);}
+  .mini-stamp.sel{border-color:var(--ink);transform:translateY(-2px);}
+
+  .send-row{display:flex;justify-content:flex-end;margin-top:22px;gap:12px;}
+
+  /* sent / flying animation */
+  .flyaway{animation:fly 1s cubic-bezier(.5,0,.7,1) forwards;}
+  @keyframes fly{
+    40%{transform:translate(-10px,-10px) rotate(-4deg);}
+    100%{transform:translate(60vw,-90vh) rotate(18deg) scale(.3);opacity:0;}
+  }
+
+  .toast{
+    position:fixed;bottom:30px;left:50%;transform:translateX(-50%) translateY(120%);
+    background:#2d2114;color:#f3e9d2;font-family:'Special Elite',monospace;font-size:13px;letter-spacing:.08em;
+    padding:14px 26px;border-radius:3px;border:1px solid #cdb588;z-index:2000;transition:transform .4s cubic-bezier(.2,.8,.2,1);
+  }
+  .toast.show{transform:translateX(-50%) translateY(0);}
+
+  .empty-note{color:#e9dcc0;text-align:center;font-style:italic;font-size:20px;opacity:.8;margin-top:30px;}
+
+  @media(max-width:560px){
+    .letter,.compose-sheet{padding:40px 26px 56px;}
+    .env-inner{grid-template-columns:1fr;}
+    .env-meta{flex-direction:row;align-items:center;justify-content:space-between;}
+  }
+</style>
+</head>
+<body>
+
+  <header class="masthead">
+    <div class="kicker">verified human · no bots · written by hand</div>
+    <h1>Dear&nbsp;Stranger</h1>
+    <div class="rule"><span>✦</span></div>
+    <p class="sub">letters between two people who have never met</p>
+  </header>
+
+  <nav class="toolbar">
+    <button class="tab active" data-view="inbox">The Postbox</button>
+    <button class="tab" data-view="compose">Write a Letter</button>
+  </nav>
+
+  <main class="stage">
+    <section id="inbox" class="inbox"></section>
+    <section id="compose" class="compose">
+      <div class="compose-sheet">
+        <div class="meta-line">
+          <div class="to">To a stranger in Lisbon<small>matched by how you think</small></div>
+          <div class="place-date" id="composeDate"></div>
+        </div>
+        <div id="draftPhotoMount"></div>
+        <textarea id="draft" placeholder="Dear stranger,&#10;&#10;Today the light came in sideways through the kitchen and I thought of something I haven't told anyone..."></textarea>
+
+        <div class="attach-row">
+          <label class="attach-btn" for="photoInput">📎 Tuck in a photo</label>
+          <input type="file" id="photoInput" accept="image/*" hidden />
+          <div class="stamp-picker">
+            <span class="lab">Affix a stamp</span>
+            <div id="stampChoices"></div>
+          </div>
+        </div>
+
+        <div class="send-row">
+          <button class="btn ghost" style="border-color:#b8a47e;color:#5b4a37" id="clearBtn">Tear up</button>
+          <button class="btn solid" id="sendBtn">Seal &amp; Send →</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Reading overlay -->
+  <div class="overlay" id="overlay">
+    <button class="close-x" id="closeX">✕ close letter</button>
+    <article class="letter" id="letterContent"></article>
+    <div class="reply-bar">
+      <button class="btn solid" id="replyBtn">✒ Write back</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+<script>
+/* ---------- stamp designs ---------- */
+const STAMPS = [
+  {bg:'linear-gradient(160deg,#c98b6a,#9a4f3e)', art:'🕊', denom:'45', country:'Correspondence'},
+  {bg:'linear-gradient(160deg,#5d8aa8,#2b4a7e)', art:'⛵', denom:'60', country:'Par Avion'},
+  {bg:'linear-gradient(160deg,#8a9a5b,#4f6034)', art:'🌿', denom:'30', country:'Poste'},
+  {bg:'linear-gradient(160deg,#c7a24a,#8a6d23)', art:'☀', denom:'75', country:'Air Mail'},
+  {bg:'linear-gradient(160deg,#a87ba0,#6d3f66)', art:'🌙', denom:'50', country:'Nocturne'},
+];
+
+function stampHTML(s, opts={}){
+  const srot = opts.srot ?? (Math.random()*8-4).toFixed(1);
+  return `<div class="stamp" style="--stamp-bg:${s.bg};--srot:${srot}deg">
+    <div class="frame">
+      <span class="denom">${s.denom}</span>
+      <span class="art">${s.art}</span>
+      <span class="country">${s.country}</span>
+    </div>
+  </div>`;
+}
+function postmarkHTML(city, date){
+  return `<div class="postmark">
+    <span class="city">${city}</span>
+    <span class="date">${date}</span>
+    <span class="wavy">~~~~~~</span>
+  </div>`;
+}
+
+/* ---------- sample letters ---------- */
+const LETTERS = [
+  {
+    name:'Mireille', place:'a window in Lisbon', date:'14 · VI · 26',
+    pmCity:'Lisboa', pmDate:'14 JUN',
+    stamp:STAMPS[1], srot:4,
+    preview:'I have decided to start writing to a stranger because the people who know me already know what I will say...',
+    salutation:'Dear stranger,',
+    body:`I have decided to start writing to a stranger because the people who know me already know what I will say. There is a freedom in being unknown — you cannot disappoint someone who has no picture of you yet.
+
+It rained this morning and the whole street smelled like wet stone. I sat on the tiles and drank coffee that went cold while I watched it. I am 34, I mend old books for a living, and I have never told anyone that I am quietly terrified I have already lived the most interesting part of my life.
+
+There. Now a stranger knows.`,
+    photo:{ grad:'linear-gradient(135deg,#e8a87c,#c38d9e,#41b3a3)', cap:'the street from my window, this morning' },
+    signoff:'With a steady hand,', signname:'Mireille'
+  },
+  {
+    name:'Tomás', place:'a fishing town, Galicia', date:'09 · VI · 26',
+    pmCity:'A Coruña', pmDate:'09 JUN',
+    stamp:STAMPS[0], srot:-3,
+    preview:'My grandfather built boats. I build nothing, which I think is why I wanted to write to you...',
+    salutation:'To whoever opens this,',
+    body:`My grandfather built boats. I build nothing — I move numbers on a screen in a city that is grey — which I think is why I wanted to write to you. I wanted to make something with my hands again, even if it is only a sentence.
+
+Tell me one thing you are good at that no one pays you for. Mine is skipping stones. Eleven is my record. I have wasted whole afternoons on this and I do not regret a single one.`,
+    photo:null,
+    signoff:'From the edge of the water,', signname:'Tomás', signname2:'Tomás'
+  },
+  {
+    name:'Aiko', place:'Kyoto, before dawn', date:'02 · VI · 26',
+    pmCity:'Kyoto', pmDate:'02 JUN',
+    stamp:STAMPS[4], srot:5,
+    preview:'I am writing this at 4am because I could not sleep and the city is finally quiet enough to hear myself...',
+    salutation:'Dear unknown friend,',
+    body:`I am writing this at 4am because I could not sleep and the city is finally quiet enough to hear myself. I made tea. I am watching the sky go from black to the colour of a bruise to something almost kind.
+
+I think we are taught to fear strangers and it has made us very lonely. So here is my small rebellion: I am telling you that I planted maples last spring and I will likely not live to sit in their full shade, and I planted them anyway. I would like to think you understand why.`,
+    photo:{ grad:'linear-gradient(160deg,#2c3e50,#4ca1af)', cap:'4am, from my step' },
+    signoff:'Until your reply,', signname:'Aiko'
+  }
+];
+
+/* ---------- render inbox ---------- */
+const inbox = document.getElementById('inbox');
+function renderInbox(){
+  inbox.innerHTML = '';
+  LETTERS.forEach((L,i)=>{
+    const rot = (i%2===0? -1.2 : 1.2) * (1 + (i*0.2));
+    const el = document.createElement('article');
+    el.className='envelope';
+    el.style.setProperty('--rot', rot.toFixed(1)+'deg');
+    el.innerHTML = `
+      <div class="env-inner">
+        <div class="env-from">
+          <div class="label">From</div>
+          <div class="name">${L.name}</div>
+          <div class="place">${L.place}</div>
+          <div class="preview">${L.preview}</div>
+        </div>
+        <div class="env-meta">
+          <div class="stamp-cluster" style="position:relative;width:96px;height:110px">
+            ${stampHTML(L.stamp,{srot:L.srot})}
+            ${postmarkHTML(L.pmCity, L.pmDate)}
+          </div>
+          <div class="env-date">${L.date}</div>
+          ${i===0? '<span class="unread-dot" title="unread"></span>':''}
+        </div>
+      </div>`;
+    el.addEventListener('click', ()=>openLetter(L));
+    inbox.appendChild(el);
+  });
+}
+
+/* ---------- open a letter ---------- */
+const overlay = document.getElementById('overlay');
+const letterContent = document.getElementById('letterContent');
+function openLetter(L){
+  const photo = L.photo ? `
+    <div class="photo" style="--prot:${(Math.random()*6-3).toFixed(1)}deg">
+      <span class="tape"></span>
+      <div style="width:100%;height:200px;background:${L.photo.grad};"></div>
+      <div class="cap">${L.photo.cap}</div>
+    </div>` : '';
+  const bodyHtml = L.body.split('\n\n').map(p=>`<p>${p}</p>`).join('');
+  letterContent.innerHTML = `
+    <div class="red-margin"></div>
+    <div class="head-row">
+      <div class="stamp-cluster" style="position:relative;width:120px;height:110px">
+        ${stampHTML(L.stamp,{srot:L.srot})}
+        ${postmarkHTML(L.pmCity,L.pmDate)}
+      </div>
+      <div class="place-date">${L.place}<br>${L.date}</div>
+    </div>
+    <div class="salutation">${L.salutation}</div>
+    <div class="body">${bodyHtml}</div>
+    ${photo}
+    <div class="signoff">${L.signoff}<span class="name">${L.signname}</span></div>
+  `;
+  overlay.classList.add('open');
+  document.body.style.overflow='hidden';
+  overlay.scrollTop=0;
+}
+function closeLetter(){overlay.classList.remove('open');document.body.style.overflow='';}
+document.getElementById('closeX').addEventListener('click', closeLetter);
+overlay.addEventListener('click', e=>{ if(e.target===overlay) closeLetter(); });
+document.getElementById('replyBtn').addEventListener('click', ()=>{ closeLetter(); switchView('compose'); });
+
+/* ---------- tabs ---------- */
+const tabs=document.querySelectorAll('.tab');
+function switchView(view){
+  tabs.forEach(t=>t.classList.toggle('active', t.dataset.view===view));
+  document.getElementById('inbox').style.display = view==='inbox'?'flex':'none';
+  document.getElementById('compose').classList.toggle('open', view==='compose');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+tabs.forEach(t=>t.addEventListener('click',()=>switchView(t.dataset.view)));
+
+/* ---------- compose: date ---------- */
+const months=['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'];
+const now=new Date();
+document.getElementById('composeDate').innerHTML =
+  `Written this day<br>${now.getDate()} · ${months[now.getMonth()]} · ${String(now.getFullYear()).slice(2)}`;
+
+/* ---------- compose: stamp picker ---------- */
+let chosenStamp = STAMPS[0];
+const stampChoices=document.getElementById('stampChoices');
+stampChoices.style.display='inline-flex';stampChoices.style.gap='8px';
+STAMPS.forEach((s,i)=>{
+  const m=document.createElement('div');
+  m.className='mini-stamp'+(i===0?' sel':'');
+  m.style.background=s.bg;m.textContent=s.art;
+  m.addEventListener('click',()=>{
+    chosenStamp=s;
+    document.querySelectorAll('.mini-stamp').forEach(x=>x.classList.remove('sel'));
+    m.classList.add('sel');
+  });
+  stampChoices.appendChild(m);
+});
+
+/* ---------- compose: photo attach (renders as taped polaroid) ---------- */
+const photoInput=document.getElementById('photoInput');
+const mount=document.getElementById('draftPhotoMount');
+let attachedPhotoSrc=null;
+photoInput.addEventListener('change', e=>{
+  const file=e.target.files[0];
+  if(!file) return;
+  const reader=new FileReader();
+  reader.onload=ev=>{
+    attachedPhotoSrc=ev.target.result;
+    mount.innerHTML=`
+      <div class="photo" id="draftPhoto" style="--prot:-2.5deg">
+        <span class="tape"></span>
+        <span class="tape tr"></span>
+        <img src="${attachedPhotoSrc}" alt="attached" />
+        <div class="cap" contenteditable="true" data-ph="add a caption…">a little caption…</div>
+        <button title="remove" style="position:absolute;top:-10px;right:-10px;background:#b23a2e;color:#fff;border:none;width:24px;height:24px;border-radius:50%;cursor:pointer;font-family:monospace">✕</button>
+      </div>`;
+    mount.querySelector('button').addEventListener('click',()=>{mount.innerHTML='';attachedPhotoSrc=null;photoInput.value='';});
+  };
+  reader.readAsDataURL(file);
+});
+
+/* ---------- send ---------- */
+const toast=document.getElementById('toast');
+function showToast(msg){toast.textContent=msg;toast.classList.add('show');setTimeout(()=>toast.classList.remove('show'),2600);}
+
+document.getElementById('sendBtn').addEventListener('click', ()=>{
+  const text=document.getElementById('draft').value.trim();
+  if(!text){showToast('A blank letter says nothing — write a line first.');return;}
+  const sheet=document.querySelector('.compose-sheet');
+  sheet.classList.add('flyaway');
+  setTimeout(()=>{
+    sheet.classList.remove('flyaway');
+    document.getElementById('draft').value='';
+    mount.innerHTML='';attachedPhotoSrc=null;photoInput.value='';
+    switchView('inbox');
+    showToast('✦ Sealed and on its way. A reply may take days — that is the point.');
+  },1000);
+});
+document.getElementById('clearBtn').addEventListener('click', ()=>{
+  document.getElementById('draft').value='';mount.innerHTML='';attachedPhotoSrc=null;photoInput.value='';
+});
+
+renderInbox();
+</script>
+</body>
+</html>

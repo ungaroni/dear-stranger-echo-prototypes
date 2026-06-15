@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Echo — your spoken thoughts, remembered</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#f3eee5;
+    --surface:#fffdf9;
+    --surface-2:#faf6ee;
+    --ink:#1d1a16;
+    --ink-2:#6a6155;
+    --ink-3:#9a9082;
+    --line:#ebe3d4;
+    --ember-a:#ff6a3d;
+    --ember-b:#ff2e74;
+    --ember-tint:#fff0ea;
+    --mint:#149a78;
+    --mint-tint:#e4f6ef;
+    --radius:22px;
+    --shadow:0 18px 40px -22px rgba(60,40,20,.45);
+    --shadow-sm:0 8px 22px -14px rgba(60,40,20,.4);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    font-family:'Hanken Grotesk',system-ui,sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(120% 70% at 85% -10%, #ffe9df 0%, transparent 55%),
+      radial-gradient(90% 60% at 0% 0%, #f1ece0 0%, transparent 50%),
+      var(--bg);
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+    line-height:1.5;
+  }
+  ::selection{background:var(--ember-tint);}
+
+  .wrap{max-width:1120px;margin:0 auto;padding:0 24px;}
+
+  /* ---------- header ---------- */
+  header.bar{
+    position:sticky;top:0;z-index:50;
+    backdrop-filter:blur(14px) saturate(1.2);
+    background:rgba(243,238,229,.78);
+    border-bottom:1px solid var(--line);
+  }
+  .bar-in{display:flex;align-items:center;justify-content:space-between;height:68px;}
+  .logo{display:flex;align-items:center;gap:11px;}
+  .logo .mark{width:34px;height:34px;border-radius:11px;background:linear-gradient(140deg,var(--ember-a),var(--ember-b));
+    display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px -6px rgba(255,46,116,.6);}
+  .logo .mark span{display:block;width:3px;height:13px;margin:0 1.3px;background:#fff;border-radius:3px;}
+  .logo .mark span:nth-child(1){height:7px}.logo .mark span:nth-child(2){height:15px}.logo .mark span:nth-child(3){height:9px}.logo .mark span:nth-child(4){height:13px}
+  .logo .name{font-family:'Fraunces',serif;font-weight:600;font-size:23px;letter-spacing:-.01em;}
+  .logo .name em{font-style:italic;font-weight:400;}
+  .bar-right{display:flex;align-items:center;gap:14px;}
+  .lock{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ink-2);font-weight:500;
+    background:var(--surface);border:1px solid var(--line);padding:7px 12px;border-radius:999px;}
+  .lock svg{width:13px;height:13px}
+  .ghost-btn{font-weight:600;font-size:14px;color:var(--ink);background:var(--surface);border:1px solid var(--line);
+    padding:9px 16px;border-radius:999px;cursor:pointer;transition:.2s;}
+  .ghost-btn:hover{background:var(--surface-2);transform:translateY(-1px);}
+
+  /* ---------- hero capture ---------- */
+  .hero{text-align:center;padding:56px 0 30px;position:relative;}
+  .hero .eyebrow{font-size:13px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--ember-a);margin-bottom:16px;}
+  .hero h1{font-family:'Fraunces',serif;font-weight:500;font-size:clamp(34px,5.4vw,60px);line-height:1.02;letter-spacing:-.02em;max-width:14ch;margin:0 auto;}
+  .hero h1 em{font-style:italic;color:var(--ember-a);}
+  .hero .lede{color:var(--ink-2);font-size:18px;margin-top:18px;max-width:46ch;margin-left:auto;margin-right:auto;}
+
+  /* record orb */
+  .capture{display:flex;flex-direction:column;align-items:center;margin-top:34px;}
+  .orb-wrap{position:relative;width:132px;height:132px;display:flex;align-items:center;justify-content:center;}
+  .ring{position:absolute;border-radius:50%;border:1.5px solid var(--ember-a);opacity:0;}
+  .orb-wrap.idle .ring{animation:ripple 3s ease-out infinite;}
+  .orb-wrap.idle .ring:nth-child(2){animation-delay:1s}
+  .orb-wrap.idle .ring:nth-child(3){animation-delay:2s}
+  @keyframes ripple{0%{width:88px;height:88px;opacity:.5}100%{width:170px;height:170px;opacity:0}}
+  .orb{position:relative;width:88px;height:88px;border-radius:50%;cursor:pointer;border:none;
+    background:linear-gradient(145deg,var(--ember-a),var(--ember-b));
+    box-shadow:0 14px 34px -10px rgba(255,46,116,.65), inset 0 2px 6px rgba(255,255,255,.4);
+    display:flex;align-items:center;justify-content:center;transition:transform .25s, box-shadow .25s;z-index:2;}
+  .orb:hover{transform:scale(1.06);}
+  .orb:active{transform:scale(.96);}
+  .orb svg{width:34px;height:34px;color:#fff;}
+  .orb.rec{background:linear-gradient(145deg,#2a2521,#46403a);}
+  .orb.rec .micicon{display:none}
+  .orb.rec::after{content:"";width:26px;height:26px;border-radius:6px;background:#ff4d4d;animation:pulse 1.1s ease-in-out infinite;}
+  @keyframes pulse{50%{opacity:.55;transform:scale(.9)}}
+  .cap-hint{margin-top:20px;font-size:15px;color:var(--ink-2);font-weight:500;}
+  .cap-hint b{color:var(--ink);}
+
+  /* live recording bar */
+  .live{display:none;align-items:center;gap:16px;margin-top:22px;background:var(--surface);border:1px solid var(--line);
+    padding:12px 18px;border-radius:999px;box-shadow:var(--shadow-sm);}
+  .live.show{display:flex;}
+  .live .timer{font-variant-numeric:tabular-nums;font-weight:600;font-size:15px;color:var(--ember-a);min-width:46px;}
+  .live .livewave{display:flex;align-items:center;gap:3px;height:30px;}
+  .live .livewave i{width:3px;border-radius:3px;background:linear-gradient(var(--ember-a),var(--ember-b));animation:bounce 1s ease-in-out infinite;}
+  @keyframes bounce{0%,100%{height:6px}50%{height:26px}}
+
+  /* ---------- ask echo ---------- */
+  .ask{max-width:620px;margin:30px auto 0;}
+  .ask-box{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--line);
+    border-radius:16px;padding:14px 18px;box-shadow:var(--shadow-sm);transition:.2s;}
+  .ask-box:focus-within{border-color:var(--ember-a);box-shadow:0 0 0 4px var(--ember-tint);}
+  .ask-box svg{width:19px;height:19px;color:var(--ink-3);flex:none;}
+  .ask-box input{border:none;outline:none;background:none;flex:1;font-size:16px;font-family:inherit;color:var(--ink);}
+  .ask-box input::placeholder{color:var(--ink-3);}
+  .ask-send{border:none;background:linear-gradient(140deg,var(--ember-a),var(--ember-b));color:#fff;font-weight:600;
+    font-size:14px;padding:8px 15px;border-radius:10px;cursor:pointer;font-family:inherit;}
+  .ask-chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:14px;}
+  .chip{font-size:13px;color:var(--ink-2);background:var(--surface);border:1px solid var(--line);
+    padding:7px 13px;border-radius:999px;cursor:pointer;transition:.2s;font-weight:500;}
+  .chip:hover{border-color:var(--ember-a);color:var(--ember-a);background:var(--ember-tint);}
+  .ask-answer{margin-top:16px;background:linear-gradient(180deg,#fff,var(--surface-2));border:1px solid var(--line);
+    border-radius:16px;padding:0;max-height:0;overflow:hidden;transition:max-height .5s ease, padding .4s;}
+  .ask-answer.show{max-height:340px;padding:20px 22px;}
+  .ask-answer .who{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;color:var(--ember-a);
+    text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px;}
+  .ask-answer p{font-size:16.5px;color:var(--ink);line-height:1.6;}
+  .ask-answer .cite{margin-top:12px;font-size:13.5px;color:var(--ink-2);border-left:2px solid var(--ember-a);padding-left:12px;font-style:italic;}
+
+  /* ---------- resurfacing banner ---------- */
+  .resurface{display:flex;align-items:center;gap:16px;background:linear-gradient(120deg,#fff6ef,#fdeef4);
+    border:1px solid #f6dcc9;border-radius:18px;padding:16px 20px;margin:40px 0 8px;box-shadow:var(--shadow-sm);}
+  .resurface .ic{width:42px;height:42px;border-radius:12px;background:#fff;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;flex:none;}
+  .resurface .ic svg{width:21px;height:21px;color:var(--ember-a);}
+  .resurface .txt{flex:1;}
+  .resurface .txt .k{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--ember-a);}
+  .resurface .txt .q{font-family:'Fraunces',serif;font-style:italic;font-size:18px;color:var(--ink);margin-top:2px;}
+  .resurface .play{flex:none;}
+
+  /* ---------- main grid ---------- */
+  .layout{display:grid;grid-template-columns:1fr 348px;gap:30px;padding:18px 0 90px;align-items:start;}
+  @media(max-width:920px){.layout{grid-template-columns:1fr;}}
+
+  .sec-head{display:flex;align-items:baseline;justify-content:space-between;margin:18px 2px 16px;}
+  .sec-head h2{font-family:'Fraunces',serif;font-weight:500;font-size:26px;letter-spacing:-.01em;}
+  .sec-head .count{font-size:13.5px;color:var(--ink-3);font-weight:500;}
+
+  /* memo card */
+  .stream{display:flex;flex-direction:column;gap:18px;}
+  .memo{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px 24px;
+    box-shadow:var(--shadow-sm);transition:transform .25s, box-shadow .25s;cursor:pointer;position:relative;overflow:hidden;}
+  .memo:hover{transform:translateY(-3px);box-shadow:var(--shadow);}
+  .memo .top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;}
+  .memo .meta{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--ink-3);font-weight:500;flex-wrap:wrap;}
+  .memo .meta .dot{width:3px;height:3px;border-radius:50%;background:var(--ink-3);}
+  .mood{font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;}
+  .mood.hope{background:var(--mint-tint);color:var(--mint);}
+  .mood.anx{background:#fdeef0;color:#d4476b;}
+  .mood.calm{background:#eef3fb;color:#4a72b0;}
+  .mood.spark{background:#fff5e2;color:#c9921f;}
+
+  .memo h3{font-family:'Fraunces',serif;font-weight:500;font-size:21px;letter-spacing:-.01em;margin-bottom:12px;line-height:1.25;}
+
+  /* player row */
+  .player{display:flex;align-items:center;gap:14px;background:var(--surface-2);border:1px solid var(--line);
+    border-radius:14px;padding:10px 14px;margin-bottom:14px;}
+  .play{width:38px;height:38px;border-radius:50%;border:none;flex:none;cursor:pointer;
+    background:linear-gradient(140deg,var(--ember-a),var(--ember-b));display:flex;align-items:center;justify-content:center;
+    box-shadow:0 6px 14px -6px rgba(255,46,116,.6);transition:transform .2s;}
+  .play:hover{transform:scale(1.08);}
+  .play svg{width:15px;height:15px;color:#fff;margin-left:1px;}
+  .wave{display:flex;align-items:center;gap:2.5px;height:34px;flex:1;overflow:hidden;}
+  .wave i{width:3px;border-radius:3px;background:#d8cdba;flex:none;transition:background .2s, transform .2s;}
+  .wave.playing i{background:linear-gradient(var(--ember-a),var(--ember-b));animation:wv .9s ease-in-out infinite;}
+  @keyframes wv{50%{transform:scaleY(.5)}}
+  .dur{font-size:12.5px;color:var(--ink-2);font-weight:600;font-variant-numeric:tabular-nums;flex:none;}
+
+  .transcript{font-size:15.5px;color:var(--ink-2);line-height:1.62;}
+  .transcript .more{color:var(--ember-a);font-weight:600;cursor:pointer;}
+
+  .tags{display:flex;gap:7px;flex-wrap:wrap;margin-top:16px;}
+  .tag{font-size:12.5px;font-weight:600;padding:5px 11px;border-radius:999px;background:var(--ember-tint);color:#d8472a;}
+
+  .todos{margin-top:16px;border-top:1px dashed var(--line);padding-top:14px;}
+  .todos .lbl{font-size:11.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3);margin-bottom:10px;display:flex;align-items:center;gap:6px;}
+  .todos .lbl svg{width:13px;height:13px;color:var(--ember-a);}
+  .todo{display:flex;align-items:flex-start;gap:10px;padding:7px 0;font-size:15px;color:var(--ink);}
+  .todo .box{width:19px;height:19px;border-radius:6px;border:1.8px solid #d6ccba;flex:none;margin-top:1px;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;transition:.2s;}
+  .todo .box svg{width:12px;height:12px;color:#fff;opacity:0;transition:.2s;}
+  .todo.done .box{background:var(--mint);border-color:var(--mint);}
+  .todo.done .box svg{opacity:1;}
+  .todo.done span{color:var(--ink-3);text-decoration:line-through;}
+
+  /* card actions */
+  .cardact{display:flex;gap:8px;margin-top:16px;}
+  .iconbtn{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:600;color:var(--ink-2);
+    background:var(--surface-2);border:1px solid var(--line);padding:8px 13px;border-radius:10px;cursor:pointer;transition:.2s;}
+  .iconbtn:hover{color:var(--ember-a);border-color:var(--ember-a);background:var(--ember-tint);}
+  .iconbtn svg{width:15px;height:15px;}
+
+  /* ---------- sidebar ---------- */
+  .rail{display:flex;flex-direction:column;gap:22px;position:sticky;top:88px;}
+  @media(max-width:920px){.rail{position:static;}}
+  .panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow-sm);}
+  .panel h3{font-family:'Fraunces',serif;font-weight:500;font-size:20px;margin-bottom:4px;}
+  .panel .sub{font-size:13px;color:var(--ink-3);margin-bottom:16px;}
+
+  /* patterns */
+  .pattern{padding:14px 0;border-top:1px solid var(--line);cursor:pointer;}
+  .pattern:first-of-type{border-top:none;}
+  .pattern .pr{display:flex;align-items:center;justify-content:space-between;gap:10px;}
+  .pattern .nm{font-weight:600;font-size:15.5px;color:var(--ink);}
+  .pattern .ct{font-size:12.5px;font-weight:700;color:#fff;background:linear-gradient(140deg,var(--ember-a),var(--ember-b));
+    padding:3px 9px;border-radius:999px;flex:none;}
+  .spark{display:flex;align-items:flex-end;gap:3px;height:26px;margin-top:10px;}
+  .spark i{flex:1;border-radius:2px 2px 0 0;background:#e8ddca;}
+  .spark i.hot{background:linear-gradient(var(--ember-a),var(--ember-b));}
+  .pattern .since{font-size:12px;color:var(--ink-3);margin-top:8px;}
+
+  /* action center */
+  .ac-item{display:flex;align-items:flex-start;gap:11px;padding:11px 0;border-top:1px solid var(--line);font-size:14.5px;}
+  .ac-item:first-of-type{border-top:none;}
+  .ac-item .box{width:19px;height:19px;border-radius:6px;border:1.8px solid #d6ccba;flex:none;margin-top:1px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.2s;}
+  .ac-item .box svg{width:12px;height:12px;color:#fff;opacity:0;transition:.2s;}
+  .ac-item.done .box{background:var(--mint);border-color:var(--mint);}
+  .ac-item.done .box svg{opacity:1;}
+  .ac-item.done .ac-txt{color:var(--ink-3);text-decoration:line-through;}
+  .ac-item .ac-from{display:block;font-size:11.5px;color:var(--ink-3);margin-top:2px;}
+
+  /* stats */
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  .stat{background:var(--surface-2);border:1px solid var(--line);border-radius:14px;padding:14px;}
+  .stat .n{font-family:'Fraunces',serif;font-size:30px;font-weight:500;line-height:1;background:linear-gradient(140deg,var(--ember-a),var(--ember-b));-webkit-background-clip:text;background-clip:text;color:transparent;}
+  .stat .l{font-size:12.5px;color:var(--ink-2);margin-top:6px;font-weight:500;}
+
+  /* ---------- overlays ---------- */
+  .overlay{position:fixed;inset:0;z-index:200;display:none;background:rgba(40,28,18,.5);backdrop-filter:blur(4px);
+    overflow-y:auto;padding:40px 18px;}
+  .overlay.open{display:block;animation:fade .25s;}
+  @keyframes fade{from{opacity:0}to{opacity:1}}
+  .sheet{max-width:620px;margin:0 auto;background:var(--surface);border-radius:26px;box-shadow:0 40px 80px -24px rgba(0,0,0,.5);
+    padding:34px 36px 40px;animation:rise .35s cubic-bezier(.2,.85,.2,1);position:relative;}
+  @keyframes rise{from{transform:translateY(30px);opacity:0}to{transform:none;opacity:1}}
+  .x{position:absolute;top:20px;right:20px;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);
+    background:var(--surface-2);cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--ink-2);font-size:16px;}
+  .x:hover{background:var(--ember-tint);color:var(--ember-a);}
+
+  .sheet .d-meta{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--ink-3);font-weight:500;margin-bottom:10px;}
+  .sheet h2{font-family:'Fraunces',serif;font-weight:500;font-size:30px;letter-spacing:-.01em;line-height:1.15;margin-bottom:18px;max-width:90%;}
+  .sheet .d-trans{font-size:16.5px;line-height:1.7;color:var(--ink);}
+  .sheet .d-trans p{margin-bottom:14px;}
+  .sheet .d-trans .hl{background:var(--ember-tint);border-radius:4px;padding:1px 3px;}
+  .sheet .d-section{margin-top:24px;}
+  .sheet .d-section .h{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);margin-bottom:12px;}
+
+  /* share card */
+  .share-card{background:linear-gradient(155deg,#1f1b17,#3a322b);border-radius:22px;padding:30px;color:#fff;position:relative;overflow:hidden;}
+  .share-card::before{content:"";position:absolute;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,rgba(255,106,61,.45),transparent 70%);top:-120px;right:-80px;}
+  .share-card .sc-top{display:flex;align-items:center;gap:9px;position:relative;z-index:2;}
+  .share-card .sc-top .mk{width:26px;height:26px;border-radius:8px;background:linear-gradient(140deg,var(--ember-a),var(--ember-b));display:flex;align-items:center;justify-content:center;}
+  .share-card .sc-top .mk span{width:2.5px;height:10px;background:#fff;margin:0 1px;border-radius:2px;}
+  .share-card .sc-top b{font-family:'Fraunces',serif;font-weight:500;font-size:16px;}
+  .share-card .sc-q{font-family:'Fraunces',serif;font-style:italic;font-size:23px;line-height:1.4;margin:22px 0;position:relative;z-index:2;}
+  .share-card .sc-wave{display:flex;align-items:center;gap:3px;height:46px;position:relative;z-index:2;}
+  .share-card .sc-wave i{flex:1;border-radius:3px;background:linear-gradient(var(--ember-a),var(--ember-b));opacity:.9;}
+  .share-card .sc-foot{display:flex;justify-content:space-between;align-items:center;margin-top:20px;font-size:12.5px;color:rgba(255,255,255,.6);position:relative;z-index:2;}
+  .share-opts{display:flex;gap:10px;margin-top:22px;}
+  .share-opts .so{flex:1;display:flex;flex-direction:column;align-items:center;gap:7px;padding:14px 8px;border-radius:14px;
+    border:1px solid var(--line);background:var(--surface-2);cursor:pointer;transition:.2s;font-size:12.5px;font-weight:600;color:var(--ink-2);}
+  .share-opts .so:hover{border-color:var(--ember-a);color:var(--ember-a);background:var(--ember-tint);transform:translateY(-2px);}
+  .share-opts .so svg{width:20px;height:20px;}
+  .share-note{font-size:12.5px;color:var(--ink-3);text-align:center;margin-top:16px;display:flex;align-items:center;justify-content:center;gap:6px;}
+  .share-note svg{width:13px;height:13px;}
+
+  /* toast */
+  .toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(150%);z-index:500;
+    background:var(--ink);color:#fff;font-weight:500;font-size:14.5px;padding:13px 22px;border-radius:999px;
+    box-shadow:var(--shadow);transition:transform .4s cubic-bezier(.2,.8,.2,1);display:flex;align-items:center;gap:9px;}
+  .toast.show{transform:translateX(-50%) translateY(0);}
+  .toast svg{width:16px;height:16px;color:var(--ember-a);}
+
+  /* transcribing shimmer */
+  .transcribing{display:flex;align-items:center;gap:10px;color:var(--ember-a);font-weight:600;font-size:15px;padding:6px 0;}
+  .transcribing .ld{width:7px;height:7px;border-radius:50%;background:var(--ember-a);animation:ld 1s infinite;}
+  .transcribing .ld:nth-child(2){animation-delay:.2s}.transcribing .ld:nth-child(3){animation-delay:.4s}
+  @keyframes ld{0%,100%{opacity:.25;transform:translateY(0)}50%{opacity:1;transform:translateY(-4px)}}
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <div class="wrap bar-in">
+    <div class="logo">
+      <div class="mark"><span></span><span></span><span></span><span></span></div>
+      <div class="name">Echo</div>
+    </div>
+    <div class="bar-right">
+      <span class="lock">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+        On-device · private
+      </span>
+      <button class="ghost-btn" onclick="document.querySelector('.orb').click()">+ New thought</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <div class="eyebrow">A second brain you already recorded</div>
+    <h1>Say it out loud. <em>Echo</em> remembers the rest.</h1>
+    <p class="lede">Ramble into your phone like you always do. Echo transcribes it, finds what matters, and shows you the threads you keep returning to.</p>
+
+    <div class="capture">
+      <div class="orb-wrap idle" id="orbWrap">
+        <div class="ring"></div><div class="ring"></div><div class="ring"></div>
+        <button class="orb" id="recBtn" aria-label="Record">
+          <svg class="micicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg>
+        </button>
+      </div>
+      <div class="cap-hint">Tap to think out loud — <b>hold a thought, talk, forget it.</b></div>
+
+      <div class="live" id="liveBar">
+        <span class="timer" id="timer">0:00</span>
+        <div class="livewave" id="liveWave"></div>
+        <span style="font-size:13px;color:var(--ink-2);font-weight:600">listening…</span>
+      </div>
+    </div>
+
+    <div class="ask">
+      <div class="ask-box">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg>
+        <input id="askInput" placeholder="Ask your past self anything…" />
+        <button class="ask-send" id="askSend">Ask</button>
+      </div>
+      <div class="ask-chips">
+        <span class="chip" data-q="What did I say about quitting my job?">What did I say about quitting?</span>
+        <span class="chip" data-q="Every idea I had for the studio">Ideas for the studio</span>
+        <span class="chip" data-q="When did I sound the most hopeful?">When was I most hopeful?</span>
+      </div>
+      <div class="ask-answer" id="askAnswer">
+        <div class="who">✦ Echo, from your own words</div>
+        <p id="askText"></p>
+        <div class="cite" id="askCite"></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="resurface">
+    <div class="ic">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9 9 0 0 0-6.4 2.6L3 8"/><path d="M3 3v5h5"/></svg>
+    </div>
+    <div class="txt">
+      <div class="k">Echo back · one year ago today</div>
+      <div class="q">“If I'm still talking about it next summer, I have to actually do it.”</div>
+    </div>
+    <button class="play" title="Play"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button>
+  </div>
+
+  <div class="layout">
+    <div>
+      <div class="sec-head">
+        <h2>Your stream</h2>
+        <span class="count" id="streamCount"></span>
+      </div>
+      <div class="stream" id="stream"></div>
+    </div>
+
+    <aside class="rail">
+      <div class="panel">
+        <h3>What keeps coming back</h3>
+        <div class="sub">Threads you return to without noticing.</div>
+        <div id="patterns"></div>
+      </div>
+
+      <div class="panel">
+        <h3>What to do next</h3>
+        <div class="sub">Promises Echo heard you make.</div>
+        <div id="actionCenter"></div>
+      </div>
+
+      <div class="panel">
+        <h3>This week</h3>
+        <div class="sub">You're building a habit.</div>
+        <div class="stats">
+          <div class="stat"><div class="n">12</div><div class="l">thoughts captured</div></div>
+          <div class="stat"><div class="n">3</div><div class="l">day streak 🔥</div></div>
+          <div class="stat"><div class="n">37m</div><div class="l">talking to yourself</div></div>
+          <div class="stat"><div class="n">9</div><div class="l">things to do found</div></div>
+        </div>
+      </div>
+    </aside>
+  </div>
+</main>
+
+<!-- memo detail -->
+<div class="overlay" id="detailOverlay">
+  <div class="sheet" id="detailSheet"></div>
+</div>
+
+<!-- share -->
+<div class="overlay" id="shareOverlay">
+  <div class="sheet">
+    <button class="x" data-close>✕</button>
+    <div class="d-meta">Share this thought</div>
+    <h2 style="font-size:24px;margin-bottom:20px">A little piece of your mind</h2>
+    <div class="share-card" id="shareCard"></div>
+    <div class="share-opts">
+      <div class="so" data-act="link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg>Copy link</div>
+      <div class="so" data-act="audio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12"/><path d="M8 11l4 4 4-4"/><rect x="4" y="17" width="16" height="4" rx="1"/></svg>Export audio</div>
+      <div class="so" data-act="image"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>Save image</div>
+    </div>
+    <div class="share-note">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+      Only the clip you pick leaves your device. Nothing else.
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ---------- icons ---------- */
+const ICON={
+  play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>',
+  pause:'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>',
+  check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg>',
+  share:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>',
+  spark:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l1.8 5.2L19 9l-5.2 1.8L12 16l-1.8-5.2L5 9l5.2-1.8z"/></svg>',
+  ask:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg>',
+};
+
+/* ---------- waveform helper ---------- */
+function seedWave(n, seed){
+  let s=seed||7, out=[];
+  for(let i=0;i<n;i++){ s=(s*9301+49297)%233280; out.push(6+Math.round((s/233280)*26)); }
+  return out;
+}
+function waveHTML(n, seed, cls){
+  return `<div class="wave ${cls||''}">`+seedWave(n,seed).map(h=>`<i style="height:${h}px"></i>`).join('')+`</div>`;
+}
+
+/* ---------- data ---------- */
+const MEMOS=[
+  {id:1,title:"I think I'm actually going to do it",time:"Today · 4:12pm",place:"on a walk",dur:"2:48",mood:["anx","apprehensive · hopeful"],
+   themes:["Leaving the 9–5","Fear","Money"],
+   snippet:"Okay so I just got off the all-hands and I felt nothing. Not angry, not happy, just… nothing, and that's the part that scares me because—",
+   full:["Okay so I just got off the all-hands and I felt nothing. Not angry, not happy, just… nothing, and that's the part that scares me. You're supposed to feel something about the place you give forty hours a week to.","I keep doing this math in my head. If I have eight months of runway and I land even two freelance clients by month three, I'm fine. I've run the numbers like nine times. The numbers aren't the problem. I'm the problem.","I think I'm actually going to do it. I just need to stop saying it on these walks and write the resignation draft. There. I said it out loud so now it's real."],
+   highlight:1,
+   todos:[{t:"Draft a savings-runway spreadsheet (8 months)",d:false},{t:"Ask Dana how she landed her first freelance client",d:false}]},
+
+  {id:2,title:"The studio idea won't leave me alone",time:"Yesterday · 11:51pm",place:"couldn't sleep",dur:"1:34",mood:["spark","lit up"],
+   themes:["The studio","Teaching","The studio idea"],
+   snippet:"I can't sleep because I keep picturing it — six wheels, big windows, the good clay, and a sign-up sheet for beginners on Tuesday nights...",
+   full:["I can't sleep because I keep picturing it. Six wheels, big windows, the good clay, and a sign-up sheet for beginners on Tuesday nights. People who've never touched a wheel and leave with a wonky little cup they're weirdly proud of.","The kiln is the scary number. Everything else I can bootstrap, but a kiln is real money. Maybe I share one to start. Maybe the community center already has space going unused on weeknights.","Write this down before I lose it: the name could just be 'Tuesday.' Like, where are you going? Tuesday."],
+   highlight:2,
+   todos:[{t:"Price out a second-hand kiln",d:false},{t:"Ask the community center about weeknight space",d:false}]},
+
+  {id:3,title:"Mom's results come back Thursday",time:"Mon · 8:03am",place:"in the car",dur:"3:21",mood:["anx","worried"],
+   themes:["Mom's health","Family"],
+   snippet:"She told me not to worry which is exactly the thing she says when I should be worried. The results come back Thursday and I think I need to just go home...",
+   full:["She told me not to worry, which is exactly the thing she says when I should be worried. The results come back Thursday.","I think I need to just go home. Not wait for the 'official' word, not be polite about it. Book the flight, show up, sit in the kitchen with her.","I don't say this enough into this thing but I'm scared of the day I can't call her. So. Flight. Today."],
+   highlight:2,
+   todos:[{t:"Book a flight home before Thursday",d:false},{t:"Call Dr. Reyes' office for the appointment time",d:false}]},
+
+  {id:4,title:"The running thing, again",time:"Sun · 7:40am",place:"after a run",dur:"0:58",mood:["calm","steady"],
+   themes:["Running habit","Discipline"],
+   snippet:"Six weeks in a row I've started running and six weeks I've quit by Wednesday. The only week it stuck was when I put my shoes by the door the night before...",
+   full:["Six weeks in a row I've started running and six weeks I've quit by Wednesday. I keep treating it like a willpower problem.","The only week it actually stuck was when I put my shoes right by the door the night before. That's the whole secret. It's not motivation, it's logistics.","So tonight: shoes by the door. Stop overthinking the rest."],
+   highlight:1,
+   todos:[{t:"Put running shoes by the door tonight",d:true}]},
+];
+
+const PATTERNS=[
+  {nm:"Leaving the 9–5",ct:"7×",since:"Recurring since February",spark:[3,5,4,7,6,9,8,12], hotFrom:5},
+  {nm:"The studio",ct:"5×",since:"Building since March",spark:[2,3,3,5,7,8,9,11], hotFrom:4},
+  {nm:"Mom & family",ct:"4×",since:"4 times this month",spark:[4,6,5,7,9,8,11,10], hotFrom:5},
+  {nm:"Running, again",ct:"6×",since:"On and off all year",spark:[6,3,7,4,8,5,9,6], hotFrom:0},
+];
+
+/* ---------- render stream ---------- */
+const stream=document.getElementById('stream');
+function moodClass(m){return m[0];}
+function memoCard(M){
+  const el=document.createElement('article');
+  el.className='memo';el.dataset.id=M.id;
+  el.innerHTML=`
+    <div class="top">
+      <div class="meta"><span>${M.time}</span><span class="dot"></span><span>${M.place}</span></div>
+      <span class="mood ${moodClass(M.mood)}">${M.mood[1]}</span>
+    </div>
+    <h3>${M.title}</h3>
+    <div class="player">
+      <button class="play" data-play>${ICON.play}</button>
+      ${waveHTML(46,M.id*13+3)}
+      <span class="dur">${M.dur}</span>
+    </div>
+    <div class="transcript">${M.snippet} <span class="more">read all ›</span></div>
+    <div class="tags">${[...new Set(M.themes)].slice(0,3).map(t=>`<span class="tag">${t}</span>`).join('')}</div>
+    <div class="todos">
+      <div class="lbl">${ICON.spark} What to do next</div>
+      ${M.todos.map((td,i)=>`<div class="todo ${td.d?'done':''}" data-todo="${i}"><span class="box">${ICON.check}</span><span>${td.t}</span></div>`).join('')}
+    </div>
+    <div class="cardact">
+      <button class="iconbtn" data-share>${ICON.share} Share</button>
+      <button class="iconbtn" data-open>${ICON.ask} Open</button>
+    </div>`;
+
+  // play toggle
+  el.querySelector('[data-play]').addEventListener('click',e=>{
+    e.stopPropagation();
+    const btn=e.currentTarget, w=el.querySelector('.wave');
+    const on=w.classList.toggle('playing');
+    btn.innerHTML=on?ICON.pause:ICON.play;
+  });
+  // todo toggle
+  el.querySelectorAll('[data-todo]').forEach(t=>t.addEventListener('click',e=>{
+    e.stopPropagation();t.classList.toggle('done');
+  }));
+  el.querySelector('[data-share]').addEventListener('click',e=>{e.stopPropagation();openShare(M);});
+  el.querySelector('[data-open]').addEventListener('click',e=>{e.stopPropagation();openDetail(M);});
+  el.querySelector('.more').addEventListener('click',e=>{e.stopPropagation();openDetail(M);});
+  el.addEventListener('click',()=>openDetail(M));
+  return el;
+}
+function renderStream(){
+  stream.innerHTML='';
+  MEMOS.forEach(M=>stream.appendChild(memoCard(M)));
+  document.getElementById('streamCount').textContent=MEMOS.length+' thoughts';
+}
+
+/* ---------- patterns ---------- */
+const patternsEl=document.getElementById('patterns');
+PATTERNS.forEach(P=>{
+  const d=document.createElement('div');d.className='pattern';
+  d.innerHTML=`
+    <div class="pr"><span class="nm">${P.nm}</span><span class="ct">${P.ct}</span></div>
+    <div class="spark">${P.spark.map((h,i)=>`<i class="${i>=P.hotFrom?'hot':''}" style="height:${h*2}px"></i>`).join('')}</div>
+    <div class="since">${P.since}</div>`;
+  d.addEventListener('click',()=>toast(`Found ${P.ct} mentions of “${P.nm}.” Pulling them into one thread.`));
+  patternsEl.appendChild(d);
+});
+
+/* ---------- action center ---------- */
+const allTodos=[];
+MEMOS.forEach(M=>M.todos.forEach(td=>allTodos.push({t:td.t,d:td.d,from:M.title})));
+const acEl=document.getElementById('actionCenter');
+allTodos.forEach(a=>{
+  const d=document.createElement('div');d.className='ac-item'+(a.d?' done':'');
+  d.innerHTML=`<span class="box">${ICON.check}</span><span class="ac-txt">${a.t}<span class="ac-from">from “${a.from}”</span></span>`;
+  d.querySelector('.box').addEventListener('click',()=>d.classList.toggle('done'));
+  acEl.appendChild(d);
+});
+
+/* ---------- detail ---------- */
+const detailOverlay=document.getElementById('detailOverlay');
+const detailSheet=document.getElementById('detailSheet');
+function openDetail(M){
+  const body=M.full.map((p,i)=>`<p>${i===M.highlight?`<span class="hl">${p}</span>`:p}</p>`).join('');
+  detailSheet.innerHTML=`
+    <button class="x" data-close>✕</button>
+    <div class="d-meta"><span>${M.time}</span><span class="dot" style="width:3px;height:3px;border-radius:50%;background:var(--ink-3);display:inline-block"></span><span>${M.place}</span><span class="mood ${moodClass(M.mood)}" style="margin-left:4px">${M.mood[1]}</span></div>
+    <h2>${M.title}</h2>
+    <div class="player">
+      <button class="play" data-play>${ICON.play}</button>
+      ${waveHTML(64,M.id*13+3)}
+      <span class="dur">${M.dur}</span>
+    </div>
+    <div class="d-section">
+      <div class="h">Transcript</div>
+      <div class="d-trans">${body}</div>
+    </div>
+    <div class="d-section">
+      <div class="h">Themes Echo heard</div>
+      <div class="tags">${[...new Set(M.themes)].map(t=>`<span class="tag">${t}</span>`).join('')}</div>
+    </div>
+    <div class="d-section">
+      <div class="h">What to do next</div>
+      ${M.todos.map((td,i)=>`<div class="todo ${td.d?'done':''}" data-todo="${i}"><span class="box">${ICON.check}</span><span>${td.t}</span></div>`).join('')}
+    </div>
+    <div class="cardact" style="margin-top:24px">
+      <button class="iconbtn" data-share style="background:linear-gradient(140deg,var(--ember-a),var(--ember-b));color:#fff;border:none">${ICON.share} Share this thought</button>
+      <button class="iconbtn" data-ask>${ICON.ask} Ask about this</button>
+    </div>`;
+  detailSheet.querySelector('[data-play]').addEventListener('click',e=>{
+    const w=detailSheet.querySelector('.wave');const on=w.classList.toggle('playing');
+    e.currentTarget.innerHTML=on?ICON.pause:ICON.play;
+  });
+  detailSheet.querySelectorAll('[data-todo]').forEach(t=>t.addEventListener('click',()=>t.classList.toggle('done')));
+  detailSheet.querySelector('[data-share]').addEventListener('click',()=>{closeDetail();openShare(M);});
+  detailSheet.querySelector('[data-ask]').addEventListener('click',()=>toast('Echo is reading every related thought…'));
+  detailSheet.querySelector('[data-close]').addEventListener('click',closeDetail);
+  detailOverlay.classList.add('open');document.body.style.overflow='hidden';detailOverlay.scrollTop=0;
+}
+function closeDetail(){detailOverlay.classList.remove('open');document.body.style.overflow='';}
+detailOverlay.addEventListener('click',e=>{if(e.target===detailOverlay)closeDetail();});
+
+/* ---------- share ---------- */
+const shareOverlay=document.getElementById('shareOverlay');
+const shareCard=document.getElementById('shareCard');
+function openShare(M){
+  const quote=M.full[M.highlight].length>90?M.full[M.highlight].slice(0,88)+'…':M.full[M.highlight];
+  shareCard.innerHTML=`
+    <div class="sc-top"><div class="mk"><span></span><span></span><span></span></div><b>Echo</b></div>
+    <div class="sc-q">“${quote}”</div>
+    <div class="sc-wave">${seedWave(40,M.id*13+3).map(h=>`<i style="height:${h+8}px"></i>`).join('')}</div>
+    <div class="sc-foot"><span>${M.time}</span><span>${M.dur} · spoken aloud</span></div>`;
+  shareOverlay.classList.add('open');document.body.style.overflow='hidden';
+}
+function closeShare(){shareOverlay.classList.remove('open');document.body.style.overflow='';}
+shareOverlay.addEventListener('click',e=>{if(e.target===shareOverlay)closeShare();});
+document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>{closeShare();closeDetail();}));
+document.querySelectorAll('.share-opts .so').forEach(o=>o.addEventListener('click',()=>{
+  const a=o.dataset.act;
+  toast(a==='link'?'Link copied — opens just this clip.':a==='audio'?'Exporting clip as .m4a…':'Saved a shareable image card.');
+}));
+
+/* ---------- ask echo ---------- */
+const askAnswer=document.getElementById('askAnswer');
+const askText=document.getElementById('askText');
+const askCite=document.getElementById('askCite');
+const ANSWERS={
+  default:{p:"You've circled this 7 times since February. The tone shifts from venting to deciding — by your walk today you said it plainly instead of asking permission.",c:"“I think I'm actually going to do it.” — Today, 4:12pm"},
+  studio:{p:"Five separate late-night memos, all about the same room: big windows, beginner classes on Tuesdays, and one recurring blocker — the kiln.",c:"“The name could just be 'Tuesday.'” — Yesterday, 11:51pm"},
+  hope:{p:"Your most hopeful recordings cluster late at night and right after exercise. You sound lightest when you're describing something you'd make, not something you'd escape.",c:"“People leave with a wonky little cup they're weirdly proud of.” — Yesterday"},
+};
+function answer(q){
+  let a=ANSWERS.default;
+  const l=q.toLowerCase();
+  if(l.includes('studio')||l.includes('idea'))a=ANSWERS.studio;
+  else if(l.includes('hope'))a=ANSWERS.hope;
+  askText.textContent='';askCite.textContent=a.c;askAnswer.classList.add('show');
+  let i=0;const t=a.p;
+  (function type(){ if(i<=t.length){askText.textContent=t.slice(0,i);i+=2;setTimeout(type,12);} })();
+}
+document.getElementById('askSend').addEventListener('click',()=>answer(document.getElementById('askInput').value||'quitting'));
+document.getElementById('askInput').addEventListener('keydown',e=>{if(e.key==='Enter')answer(e.target.value||'quitting');});
+document.querySelectorAll('.chip').forEach(c=>c.addEventListener('click',()=>{
+  document.getElementById('askInput').value=c.dataset.q;answer(c.dataset.q);
+  askAnswer.scrollIntoView({behavior:'smooth',block:'center'});
+}));
+
+/* ---------- recording flow ---------- */
+const recBtn=document.getElementById('recBtn');
+const orbWrap=document.getElementById('orbWrap');
+const liveBar=document.getElementById('liveBar');
+const liveWave=document.getElementById('liveWave');
+const timer=document.getElementById('timer');
+for(let i=0;i<22;i++){const b=document.createElement('i');b.style.animationDelay=(i*0.06)+'s';liveWave.appendChild(b);}
+let recording=false,secs=0,recInt;
+recBtn.addEventListener('click',()=>{
+  recording=!recording;
+  if(recording){
+    recBtn.classList.add('rec');orbWrap.classList.remove('idle');liveBar.classList.add('show');
+    secs=0;timer.textContent='0:00';
+    recInt=setInterval(()=>{secs++;timer.textContent=Math.floor(secs/60)+':'+String(secs%60).padStart(2,'0');},1000);
+  }else{
+    clearInterval(recInt);recBtn.classList.remove('rec');orbWrap.classList.add('idle');liveBar.classList.remove('show');
+    addNewThought(secs);
+  }
+});
+function addNewThought(dur){
+  const el=document.createElement('article');el.className='memo';
+  const d=Math.max(dur,3);
+  el.innerHTML=`
+    <div class="top"><div class="meta"><span>Just now</span><span class="dot"></span><span>captured</span></div></div>
+    <div class="transcribing"><span>Echo is transcribing</span><span class="ld"></span><span class="ld"></span><span class="ld"></span></div>
+    ${waveHTML(46, Date.now()%999)}`;
+  stream.prepend(el);
+  document.getElementById('streamCount').textContent=(MEMOS.length+1)+' thoughts';
+  setTimeout(()=>{
+    const M={id:Date.now(),title:"A new thought, just spoken",time:"Just now",place:"captured",
+      dur:Math.floor(d/60)+':'+String(d%60).padStart(2,'0'),mood:["calm","fresh"],
+      themes:["Uncategorized → learning"],highlight:0,
+      snippet:"Echo turned what you just said into text, pulled the action items, and filed it under the threads it belongs to.",
+      full:["Echo turned what you just said into text, pulled the action items, and filed it under the threads it belongs to."],
+      todos:[{t:"Review what Echo extracted",d:false}]};
+    const card=memoCard(M);
+    el.replaceWith(card);
+    toast('Transcribed & filed. Echo found 1 thing to do.');
+  },1900);
+}
+
+/* ---------- toast ---------- */
+const toastEl=document.getElementById('toast');let toastT;
+function toast(msg){
+  toastEl.innerHTML=ICON.spark+'<span>'+msg+'</span>';
+  toastEl.classList.add('show');clearTimeout(toastT);
+  toastT=setTimeout(()=>toastEl.classList.remove('show'),2800);
+}
+
+renderStream();
+</script>
+</body>
+</html>
